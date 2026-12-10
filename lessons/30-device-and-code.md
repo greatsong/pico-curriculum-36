@@ -21,6 +21,7 @@
 - Grove 4핀 케이블 × 부품 수만큼
 - USB 케이블 × 1
 - 29차시에 작성한 한 장짜리 기획서
+- 부품 파일 `ws2813.py` (NeoPixel을 쓰는 팀, 01차시에서 Pico 2 WH에 저장해 둔 것)
 
 ## 연결하기
 
@@ -45,7 +46,7 @@
 # 포트/입력: Grove A0 (= GP26, 조도), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import ADC, Pin
-from neopixel import NeoPixel
+from ws2813 import NeoPixel
 import time
 
 # --- 우리 팀이 정한 값 ---------------------------------------------------
@@ -58,8 +59,7 @@ COLOR_BRIGHT = (0, 0, 0)                     # 충분히 밝으면 꺼진다
 
 # --- 센서와 LED 준비 -----------------------------------------------------
 light = ADC(Pin(26))                         # A0 포트의 조도 센서
-TIMING = (280, 515, 515, 745)                # WS2813 Mini 전용 신호 타이밍
-led = NeoPixel(Pin(16), 1, timing=TIMING)    # GP16에 LED 1개
+led = NeoPixel(Pin(16), 1)                   # GP16에 LED 1개
 
 
 def pick_color(value):
@@ -114,8 +114,8 @@ while True:
 ## 막히면 보기
 
 **문제: NeoPixel이 깜빡이긴 하는데 요청한 색과 다른 색이 섞여 나옵니다.**
-원인일 가능성: `TIMING = (280, 515, 515, 745)` 줄이 빠졌거나, `NeoPixel(...)` 안에 `timing=TIMING`이 빠져 있을 수 있습니다.
-확인할 것: 코드 위쪽 두 줄(TIMING 정의, NeoPixel 생성)을 다시 살펴 봅시다. WS2813 Mini는 이 타이밍값이 있어야 색이 안정적으로 켜집니다.
+원인일 가능성: 부품 파일 `ws2813.py`가 아니라 `neopixel` 모듈로 LED를 켜고 있을 수 있습니다.
+확인할 것: 코드 위쪽이 `from ws2813 import NeoPixel`로 되어 있는지 살펴 봅시다. `no module named 'ws2813'` 오류가 뜨면 `ws2813.py`를 Pico 2 WH에 저장해 봅시다.
 
 **문제: 콘솔에는 값이 잘 찍히는데 LED가 전혀 안 켜집니다.**
 원인일 가능성: NeoPixel 케이블이 D16이 아닌 다른 포트에 꽂혀 있거나, 케이블이 끝까지 꽂혀 있지 않을 수 있습니다.

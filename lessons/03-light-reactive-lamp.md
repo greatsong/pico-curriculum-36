@@ -20,6 +20,7 @@
 - WS2813 Mini NeoPixel 모듈 × 1
 - Grove 4핀 케이블 × 2
 - USB 케이블 × 1
+- 부품 파일 `ws2813.py` (01차시에서 Pico 2 WH에 저장해 둔 것)
 
 ## 연결하기
 
@@ -44,11 +45,10 @@
 # 포트: Grove A0 (= GP26, 조도 센서), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import ADC, Pin
-from neopixel import NeoPixel
+from ws2813 import NeoPixel
 import time
 
-TIMING = (280, 515, 515, 745)                 # WS2813 Mini 전용 신호 타이밍
-led = NeoPixel(Pin(16), 1, timing=TIMING)     # GP16에 LED 1개
+led = NeoPixel(Pin(16), 1)                    # GP16에 LED 1개
 light = ADC(Pin(26))                          # A0 포트의 조도 센서, GP26
 
 # 우리가 정한 기준값 — 손으로 가리고 창가에 두며 직접 정해 봅시다

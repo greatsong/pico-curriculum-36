@@ -23,6 +23,7 @@ LED가 초록으로 켜지는 순간 누가 더 빨리 버튼을 누르는지 �
 - WS2813 Mini NeoPixel 모듈 × 1
 - Grove 4핀 케이블 × 2
 - USB 케이블 × 1
+- 부품 파일 `ws2813.py` (01차시에서 Pico 2 WH에 저장해 둔 것)
 
 ## 연결하기
 
@@ -47,12 +48,11 @@ LED가 초록으로 켜지는 순간 누가 더 빨리 버튼을 누르는지 �
 # 포트: Grove D18 (= GP18, 버튼 입력), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import Pin
-from neopixel import NeoPixel
+from ws2813 import NeoPixel
 import time
 import random
 
-TIMING = (280, 515, 515, 745)                 # WS2813 Mini 전용 신호 타이밍
-led = NeoPixel(Pin(16), 1, timing=TIMING)     # GP16에 LED 1개
+led = NeoPixel(Pin(16), 1)                    # GP16에 LED 1개
 button = Pin(18, Pin.IN, Pin.PULL_DOWN)       # GP18 버튼 입력, 평소에는 0
 
 ROUNDS = 5                                    # 한 사람당 5번 도전
@@ -127,7 +127,7 @@ led.write()
 
 **문제: 코드를 실행했는데 LED가 한참을 켜지지 않습니다.**
 원인일 가능성: 정상 동작입니다. `random.uniform(1.5, 3.5)` 때문에 1.5~3.5초 사이 무작위 시간만큼 기다리도록 되어 있습니다.
-확인할 것: 4초까지는 기다려 봅시다. 그래도 안 켜지면 D16 포트에 NeoPixel이 잘 꽂혔는지, `TIMING = (280, 515, 515, 745)` 줄이 코드에 있는지 봐 봅시다.
+확인할 것: 4초까지는 기다려 봅시다. 그래도 안 켜지면 D16 포트에 NeoPixel이 잘 꽂혔는지, 색을 바꾼 뒤의 `led.write()` 줄이 빠지지 않았는지 봐 봅시다.
 
 **문제: 버튼을 눌렀는데 셸 창에 숫자가 안 찍힙니다.**
 원인일 가능성: 버튼이 D18 포트가 아닌 다른 포트에 꽂혀 있거나, `Pin(18, ...)` 숫자를 잘못 바꿨을 수 있습니다.
