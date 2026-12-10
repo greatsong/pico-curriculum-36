@@ -10,11 +10,12 @@
 # 학생은 실행 결과와 설명을 대조하며 어디가 틀렸는지 찾는다.
 
 from machine import ADC, Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
+TIMING = (280, 515, 515, 745)
 light = ADC(Pin(26))
-led = NeoPixel(Pin(16), 1)
+led = NeoPixel(Pin(16), 1, timing=TIMING)
 
 DARK = 20000                                 # 이 값보다 작으면 어두움으로 본다
 BRIGHT = 50000                               # 이 값보다 크면 밝음으로 본다

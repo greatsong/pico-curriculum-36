@@ -24,7 +24,6 @@ title: "14차시. AI는 어떻게 도와주고 어떻게 틀릴까?"
 - Grove 4핀 케이블 × 2
 - USB 케이블 × 1
 - 빨간 펜 또는 형광펜
-- 부품 파일 `ws2813.py` (01차시에서 Pico 2 WH에 저장해 둔 것)
 
 ## 연결하기
 
@@ -53,11 +52,12 @@ title: "14차시. AI는 어떻게 도와주고 어떻게 틀릴까?"
 # 학생은 실행 결과와 설명을 대조하며 어디가 틀렸는지 찾는다.
 
 from machine import ADC, Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
+TIMING = (280, 515, 515, 745)
 light = ADC(Pin(26))
-led = NeoPixel(Pin(16), 1)
+led = NeoPixel(Pin(16), 1, timing=TIMING)
 
 DARK = 20000                                 # 이 값보다 작으면 어두움으로 본다
 BRIGHT = 50000                               # 이 값보다 크면 밝음으로 본다
@@ -120,9 +120,9 @@ led.write()
 원인일 가능성: 손으로 센서를 가렸을 때와 책상 위에 두었을 때 `raw` 값이 `DARK`와 `BRIGHT` 사이에서만 움직이고 있어 항상 "보통"으로만 잡힐 수 있습니다.
 확인할 것: 쉘에 찍힌 `raw` 값을 보고, `DARK`와 `BRIGHT`를 그 범위 안쪽 숫자로 다시 정해 봅시다.
 
-**문제: LED 색이 엉키거나 너무 밝게 켜집니다.**
-원인일 가능성: 부품 파일 `ws2813.py`가 아니라 `neopixel` 모듈로 LED를 켜고 있을 수 있습니다.
-확인할 것: 코드 위쪽이 `from ws2813 import NeoPixel`로 되어 있는지 확인해 봅시다.
+**문제: LED 색이 바뀌긴 하지만 깜빡거립니다.**
+원인일 가능성: `TIMING` 줄이나 `NeoPixel(..., timing=TIMING)`이 빠졌을 수 있습니다.
+확인할 것: 코드 위쪽의 `TIMING = (280, 515, 515, 745)` 줄과, `NeoPixel(Pin(16), 1, timing=TIMING)`의 `timing=TIMING` 부분이 모두 그대로인지 확인해 봅시다.
 
 **문제: AI 설명문 다섯 문장 중 어디가 틀렸는지 도무지 모르겠습니다.**
 원인일 가능성: 설명문만 읽고 있어서 그렇습니다. 코드와 실행 결과로 직접 대조해야 보입니다.

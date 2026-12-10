@@ -23,7 +23,6 @@ title: "02차시. 버튼 감정등: 사용자가 입력하면 장치가 반응�
 - WS2813 Mini NeoPixel 모듈 × 1
 - Grove 4핀 케이블 × 2
 - USB 케이블 × 1
-- 부품 파일 `ws2813.py` (01차시에서 Pico 2 WH에 저장해 둔 것)
 
 ## 연결하기
 
@@ -48,10 +47,11 @@ title: "02차시. 버튼 감정등: 사용자가 입력하면 장치가 반응�
 # 포트: Grove D18 (= GP18, 버튼 입력), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
-led = NeoPixel(Pin(16), 1)                    # GP16에 LED 1개
+TIMING = (280, 515, 515, 745)                 # WS2813 Mini 전용 신호 타이밍
+led = NeoPixel(Pin(16), 1, timing=TIMING)     # GP16에 LED 1개
 button = Pin(18, Pin.IN, Pin.PULL_DOWN)       # GP18 버튼 입력, 평소에는 0
 
 # 감정 팔레트 — 세 가지 색에 각자 의미를 붙여 봅시다 (R, G, B: 0~255)
@@ -119,8 +119,8 @@ while True:
 확인할 것: `button = Pin(18, Pin.IN, Pin.PULL_DOWN)` 줄에서 `Pull_DOWN`까지 모두 있는지 확인해 봅시다.
 
 **문제: Thonny에 빨간 글씨로 `NameError: name 'NeoPixel' is not defined`가 뜹니다.**
-원인일 가능성: 맨 위 `from ws2813 import NeoPixel` 줄을 빠뜨렸을 수 있습니다.
-확인할 것: 코드의 윗부분 세 줄(`from machine ...`, `from ws2813 ...`, `import time`)이 모두 있는지 봐 봅시다.
+원인일 가능성: 맨 위 `from neopixel import NeoPixel` 줄을 빠뜨렸을 수 있습니다.
+확인할 것: 코드의 윗부분 세 줄(`from machine ...`, `from neopixel ...`, `import time`)이 모두 있는지 봐 봅시다.
 
 실패해도 괜찮습니다. 버튼을 처음 다룰 때는 "한 번 눌렀는데 두 번 눌린 것처럼 보이는" 일이 거의 모두에게 일어납니다. 코드가 빨리 도는 동안 사람 손가락의 떨림이 같이 읽히는 자연스러운 현상입니다.
 

@@ -41,7 +41,6 @@
 > 하드웨어 부품을 bullet으로 나열.
 > 항상 `Raspberry Pi Pico 2 WH`, `Grove Shield for Pico`로 표기.
 > 수량 명시. 케이블, 보관 케이스 등 부수 물품은 생략.
-> LED를 쓰는 차시는 부품 파일 `ws2813.py`가 Pico 2 WH에 저장되어 있어야 한다고 한 줄 적는다.
 
 - Raspberry Pi Pico 2 WH × 1
 - Grove Shield for Pico × 1
@@ -65,7 +64,6 @@
 > 학생이 그대로 복사해 실행할 코드.
 > 반드시 docs/code-snippets/ 에서 가져온 검증된 코드.
 > 코드 블록 첫 줄은 출처 주석.
-> LED는 항상 부품 파일 ws2813.py의 NeoPixel로 만든다(PIO). neopixel 모듈은 쓰지 않는다.
 
 먼저 아래 코드를 그대로 실행해 봅시다. 잘 작동하는지 확인하는 게 첫 번째 미션입니다.
 

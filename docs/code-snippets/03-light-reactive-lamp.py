@@ -6,10 +6,11 @@
 # 포트: Grove A0 (= GP26, 조도 센서), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import ADC, Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
-led = NeoPixel(Pin(16), 1)                    # GP16에 LED 1개
+TIMING = (280, 515, 515, 745)                 # WS2813 Mini 전용 신호 타이밍
+led = NeoPixel(Pin(16), 1, timing=TIMING)     # GP16에 LED 1개
 light = ADC(Pin(26))                          # A0 포트의 조도 센서, GP26
 
 # 우리가 정한 기준값 — 손으로 가리고 창가에 두며 직접 정해 봅시다

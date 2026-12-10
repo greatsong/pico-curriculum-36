@@ -55,12 +55,10 @@ self-check를 건너뛰는 것은 금지다. 차시 파일과 함께 self-check 
   ```
 - **검증 의무:** 모든 코드는 다음을 통과해야 한다.
   1. `python3 -m py_compile`로 문법 파싱 통과 (MicroPython 전용 모듈 import는 try/except 없이 그대로 두되, 그 외 문법 오류 0건)
-  2. Raspberry Pi Pico 2 WH MicroPython 표준 API 사용 (`machine.Pin`, `machine.ADC`, `rp2`, `utime`/`time` 등)
+  2. Raspberry Pi Pico 2 WH MicroPython 표준 API 사용 (`machine.Pin`, `machine.ADC`, `neopixel.NeoPixel`, `utime`/`time` 등)
   3. Grove Shield for Pico 포트 매핑 일치, 사용한 포트와 핀 번호를 코드 주석에 명시
      (A0=GP26, A1=GP27, A2=GP28, D16=GP16/GP17, D18=GP18/GP19, D20=GP20/GP21, I2C=GP6/GP7, UART=GP0/GP1)
   4. 차시에서 요구하는 동작 흐름과 코드가 일치
-  5. LED는 항상 부품 파일 `ws2813.py`의 NeoPixel로 만든다(PIO). `neopixel` 모듈은 쓰지 않는다.
-     (`from ws2813 import NeoPixel` → `led = NeoPixel(Pin(16), 1)`. 부품 파일은 `docs/code-snippets/ws2813.py`이고 01차시에서 Pico 2 WH에 저장한다. 그 뒤 LED를 쓰는 차시는 "준비물"에 부품 파일 한 줄을 적는다.)
 - 검증 결과는 차시 보고에 한 줄로 기록한다 (예: `검증: py_compile OK, Grove D16=GP16 매핑 일치`).
 
 ### 3.3 AI 도구 도입 시점

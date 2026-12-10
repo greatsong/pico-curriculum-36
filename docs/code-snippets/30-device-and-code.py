@@ -6,7 +6,7 @@
 # 포트/입력: Grove A0 (= GP26, 조도), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import ADC, Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
 # --- 우리 팀이 정한 값 ---------------------------------------------------
@@ -19,7 +19,8 @@ COLOR_BRIGHT = (0, 0, 0)                     # 충분히 밝으면 꺼진다
 
 # --- 센서와 LED 준비 -----------------------------------------------------
 light = ADC(Pin(26))                         # A0 포트의 조도 센서
-led = NeoPixel(Pin(16), 1)                   # GP16에 LED 1개
+TIMING = (280, 515, 515, 745)                # WS2813 Mini 전용 신호 타이밍
+led = NeoPixel(Pin(16), 1, timing=TIMING)    # GP16에 LED 1개
 
 
 def pick_color(value):

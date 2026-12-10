@@ -21,7 +21,6 @@ AI가 건네 준 짧은 MicroPython 코드 한 덩어리를 한 줄씩 읽고, *
 - Grove 4핀 케이블 × 2
 - USB 케이블 × 1
 - 종이에 인쇄한 코드 사본 1장, 빨간 펜
-- 부품 파일 `ws2813.py` (01차시에서 Pico 2 WH에 저장해 둔 것)
 
 ## 연결하기
 
@@ -51,11 +50,12 @@ AI가 건네 준 짧은 MicroPython 코드 한 덩어리를 한 줄씩 읽고, *
 #       읽고 모르는 줄에 표시하며 주석을 다는 자료다.
 
 from machine import ADC, Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
+TIMING = (280, 515, 515, 745)
 light = ADC(Pin(26))
-led = NeoPixel(Pin(16), 1)
+led = NeoPixel(Pin(16), 1, timing=TIMING)
 
 samples = []
 

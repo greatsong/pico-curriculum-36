@@ -27,7 +27,6 @@ title: 하드웨어 점검 런북
 - [ ] Thonny 실행 → 오른쪽 아래 인터프리터가 **"MicroPython (Raspberry Pi Pico)"** 로 표시
 - [ ] Pico 2 WH가 Grove Shield for Pico 위에 끝까지 끼워졌는지 (보드 핀이 모두 들어감)
 - [ ] USB 케이블이 노트북에 단단히 연결
-- [ ] `docs/code-snippets/ws2813.py`를 Pico 2 WH에 `ws2813.py`로 저장 (LED를 켜는 부품 파일, 한 번만)
 
 ### 사전 핑(ping) 테스트
 Thonny 쉘에 다음 한 줄 입력 → Enter:
@@ -60,9 +59,7 @@ Thonny에서 `curriculum/docs/code-snippets/02-button-emotion-light.py`를 열�
 ### FAIL → 대응
 | 증상 | 1순위 확인 |
 |---|---|
-| `ImportError: no module named 'ws2813'` | Pico 2 WH에 `ws2813.py`가 저장되어 있는지, 이름이 소문자인지 |
-| LED 색이 엉키거나 너무 밝음 | 코드가 `from ws2813 import NeoPixel`인지 (`neopixel` 모듈이 아닌지) |
-| LED가 전혀 안 켜짐 | D16 포트, `led.write()` 빠뜨림 |
+| LED가 색 자체가 안 나옴 | TIMING 줄과 `timing=TIMING` 둘 다 있는지 |
 | 버튼 누름이 안 잡힘 | 02 [막히면 보기] 첫 번째 케이스 (D18 포트 / Pin(18)) |
 | 한 번 눌렀는데 두세 칸 건너뜀 | 02 [막히면 보기] 두 번째 케이스 (sleep 0.3 위치) |
 | LED가 마음대로 깜빡 | 02 [막히면 보기] 세 번째 케이스 (PULL_DOWN 누락) |
@@ -144,7 +141,7 @@ Thonny에서 `curriculum/docs/code-snippets/02-button-emotion-light.py`를 열�
 ### FAIL → 대응
 | 증상 | 1순위 확인 |
 |---|---|
-| LED가 영 안 켜짐 | 05 [막히면 보기] 첫 번째 (3.5초 기다림 정상 / D16 포트) |
+| LED가 영 안 켜짐 | 05 [막히면 보기] 첫 번째 (3.5초 기다림 정상 / TIMING) |
 | 버튼 안 먹음 | 05 [막히면 보기] 두 번째 (D18 / Pin(18)) |
 | 기록이 1~2ms 같이 비정상 작음 | 05 [막히면 보기] 네 번째 (미리 누른 채 대기) |
 

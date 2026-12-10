@@ -6,10 +6,11 @@
 # 포트: Grove D18 (= GP18, 버튼 입력), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
-led = NeoPixel(Pin(16), 1)                    # GP16에 LED 1개
+TIMING = (280, 515, 515, 745)                 # WS2813 Mini 전용 신호 타이밍
+led = NeoPixel(Pin(16), 1, timing=TIMING)     # GP16에 LED 1개
 button = Pin(18, Pin.IN, Pin.PULL_DOWN)       # GP18 버튼 입력, 평소에는 0
 
 # 감정 팔레트 — 세 가지 색에 각자 의미를 붙여 봅시다 (R, G, B: 0~255)

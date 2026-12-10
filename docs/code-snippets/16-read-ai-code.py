@@ -8,11 +8,12 @@
 #       읽고 모르는 줄에 표시하며 주석을 다는 자료다.
 
 from machine import ADC, Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
+TIMING = (280, 515, 515, 745)
 light = ADC(Pin(26))
-led = NeoPixel(Pin(16), 1)
+led = NeoPixel(Pin(16), 1, timing=TIMING)
 
 samples = []
 

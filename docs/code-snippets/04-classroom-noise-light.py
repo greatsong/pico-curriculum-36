@@ -6,10 +6,11 @@
 # 포트: Grove A1 (= GP27, 소리 센서), Grove D16 (= GP16, NeoPixel 데이터)
 
 from machine import ADC, Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
-led = NeoPixel(Pin(16), 1)                    # GP16에 LED 1개
+TIMING = (280, 515, 515, 745)                 # WS2813 Mini 전용 신호 타이밍
+led = NeoPixel(Pin(16), 1, timing=TIMING)     # GP16에 LED 1개
 sound = ADC(Pin(27))                          # A1 포트의 소리 센서, GP27
 
 # 우리 팀이 정한 기준값 — 직접 듣고 측정해 보며 정해 봅시다

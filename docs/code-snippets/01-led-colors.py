@@ -1,10 +1,10 @@
 # 출처: docs/code-snippets/01-led-colors.py
 # LED 색 차례로 바꾸기
 from machine import Pin
-from ws2813 import NeoPixel
+from neopixel import NeoPixel
 import time
 
-led = NeoPixel(Pin(16), 1)   # Grove D16 (= GP16)에 LED 1개
+led = NeoPixel(Pin(16), 1, timing=(280, 515, 515, 745))   # Grove D16 (= GP16)에 LED 1개
 
 led[0] = (30, 0, 0)          # 빨강
 led.write()
