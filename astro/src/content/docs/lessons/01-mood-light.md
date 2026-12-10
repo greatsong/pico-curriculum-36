@@ -35,170 +35,119 @@ title: "01차시. 내 책상 무드등: 코드가 색을 바꾼다"
 
 ## 실행하기
 
-LED를 한 번 켜 보고, LED 부품 파일을 저장한 다음, 무드등을 켜 봅시다.
+### 1단계. LED 부품 파일 넣기 (한 번만)
 
-### 1단계. PIO로 LED 켜 보기
+LED를 켜는 파일 `ws2813.py`를 Pico 2 WH에 넣어 둡니다. **둘 중 쉬운 방법 하나만** 하면 됩니다. 내용은 읽지 않아도 괜찮습니다.
 
-> **왜 PIO로 켜나요?**
-> LED는 선 하나로 색 정보를 받습니다. 0과 1은 신호가 켜져 있는 **시간의 길이**로 구분합니다(0은 약 0.25마이크로초, 1은 약 0.9마이크로초). 이렇게 짧은 시간을 정확히 지켜야 LED가 색을 제대로 읽습니다.
->
-> Pico 2 WH의 기본 neopixel 모듈은 CPU가 시간을 재며 신호를 만드는데, 이 시간이 조금씩 어긋날 수 있습니다. 그러면 LED가 0을 1로 잘못 읽어 색이 엉키거나 밝기를 낮춰도 아주 밝게 켜집니다.
->
-> 그래서 우리는 **PIO**로 신호를 보냅니다. PIO는 Pico 2 WH 안에 있는 작은 하드웨어로, CPU와 따로 정해진 박자에 맞춰 신호를 내보내기 때문에 시간이 어긋나지 않습니다.
+**방법 1. 복사해서 저장하기**
 
-Thonny에 아래 코드를 그대로 붙여 넣고 실행해 봅시다. 코드를 다 이해하지 못해도 괜찮습니다.
-
-```python
-# 출처: docs/code-snippets/pio_led_practice.py
-# PIO로 LED 직접 켜 보기 (부품 파일 없이 이 코드 하나로 실행)
-# 보드: Raspberry Pi Pico 2 WH
-# 포트: Grove D16 (= GP16, WS2813 Mini NeoPixel × 1)
-import array, time
-import rp2
-from machine import Pin
-
-# 1) PIO 프로그램: 1비트를 10박자로 나눠 보낸다
-#    1이면 7박자 켜짐 + 3박자 꺼짐, 0이면 2박자 켜짐 + 8박자 꺼짐
-@rp2.asm_pio(sideset_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_LEFT,
-             autopull=True, pull_thresh=24)
-def ws2813():
-    wrap_target()
-    label("bitloop")
-    out(x, 1).side(0)[2]
-    jmp(not_x, "do_zero").side(1)[1]
-    jmp("bitloop").side(1)[4]
-    label("do_zero")
-    nop().side(0)[4]
-    wrap()
-
-# 2) PIO 시작: 1초에 800만 박자(= 1비트 0.00000125초)
-sm = rp2.StateMachine(8, ws2813, freq=8_000_000, sideset_base=Pin(16))
-sm.active(1)
-
-# 3) 색 하나 = 24비트 숫자. LED는 초록, 빨강, 파랑 순서로 받는다
-def color(r, g, b):
-    return (g << 16) | (r << 8) | b
-
-N = 1                        # LED 개수
-leds = array.array("I", [0] * N)
-
-# 4) 빨강 -> 초록 -> 파랑 순서로 켜기
-for c in (color(30, 0, 0), color(0, 30, 0), color(0, 0, 30)):
-    for i in range(N):
-        leds[i] = c
-        sm.put(leds, 8)      # 숫자 1개를 PIO에 넘기면 PIO가 박자에 맞춰 내보낸다
-        time.sleep(1)        # 1초 동안 켜 두기
-
-# 5) 끄기
-for i in range(N):
-    leds[i] = 0
-sm.put(leds, 8)
-print("끝! 30을 5나 100으로 바꿔 밝기가 어떻게 달라지는지 보세요.")
-```
-
-LED가 빨강, 초록, 파랑 순서로 1초씩 켜졌다가 꺼집니다. 꺼졌다면 2단계로 넘어갑니다.
-
-**시간이 남으면 해 보기**
-
-- `color(30, 0, 0)`의 `30`을 `5`나 `100`으로 바꿔 봅시다. 밝기가 어떻게 달라지나요?
-- `color(30, 0, 0)`을 `color(30, 30, 0)`으로 바꿔 봅시다. 무슨 색이 되나요?
-- 코드 읽기: `color()`가 초록, 빨강, 파랑 순서로 숫자를 만드는 이유는 LED가 그 순서로 받기 때문입니다.
-
-### 2단계. 부품 파일 ws2813.py 저장하기
-
-매번 PIO 코드를 쓰지 않도록, PIO 부분을 **부품 파일** 하나로 Pico 2 WH에 저장해 둡니다. 한 번만 저장하면 됩니다.
-
-1. 아래 코드를 펼쳐 복사하고, Thonny의 새 파일에 붙여 넣습니다.
-2. [파일]→[다른 이름으로 저장]→**Raspberry Pi Pico**를 고릅니다.
-3. 파일 이름은 `ws2813.py`(소문자)로 저장합니다.
+1. 아래 코드를 펼쳐 [복사] 버튼을 누르고, Thonny 새 파일에 붙여 넣습니다.
+2. [파일] → [다른 이름으로 저장] → **Raspberry Pi Pico** → 이름은 `ws2813.py`
 
 <details>
 <summary>ws2813.py 코드 펼치기</summary>
 
 ```python
 # 출처: docs/code-snippets/ws2813.py
-# ws2813.py - 피코 2 W용 LED 줄(WS2813, WS2812) 부품 파일
-#
-# 피코에 이 파일을 한 번 저장해 두면, 다른 코드에서
-#     from ws2813 import NeoPixel
-#     np = NeoPixel(Pin(16), 10)
-# 처럼 불러 쓴다. 쓰는 법(np[0] = (30, 0, 0), np.fill(...), np.write())은 neopixel과 같다.
-#
-# 왜 이 파일을 쓰나요?
-#   LED 줄은 0과 1을 '신호가 켜져 있는 시간'으로 구분한다(0은 약 0.25마이크로초, 1은 약 0.9마이크로초).
-#   피코 2 W의 기본 neopixel 모듈은 CPU가 이 시간을 재며 신호를 만드는데, 시간이 조금씩 어긋나
-#   LED가 0을 1로 잘못 읽는다. 그러면 색이 엉키고 밝기를 낮춰도 아주 밝게 켜진다.
-#   이 파일은 PIO로 신호를 보낸다. PIO는 피코 안에 있는 작은 하드웨어로, CPU와 따로
-#   정해진 박자에 맞춰 신호를 내보내기 때문에 시간이 어긋나지 않는다.
+# ws2813.py - LED 줄을 켜는 부품 파일 (피코에 한 번만 저장해 두세요)
+import array, time, rp2
 
-import array
-import time
-import rp2
-from machine import Pin
-
-
-# PIO 프로그램: 1비트를 10박자로 나눈다(800kHz면 한 박자 0.125마이크로초).
-#   1을 보낼 때: 7박자 켜짐 + 3박자 꺼짐
-#   0을 보낼 때: 2박자 켜짐 + 8박자 꺼짐
-@rp2.asm_pio(sideset_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_LEFT,
-             autopull=True, pull_thresh=24)
-def _ws2813():
-    wrap_target()
-    label("bitloop")
+# PIO가 LED에 신호를 보내는 방법 (여기는 몰라도 괜찮아요)
+@rp2.asm_pio(sideset_init=rp2.PIO.OUT_LOW, out_shiftdir=rp2.PIO.SHIFT_LEFT, autopull=True, pull_thresh=24)
+def _signal():
+    label("next")
     out(x, 1).side(0)[2]
-    jmp(not_x, "do_zero").side(1)[1]
-    jmp("bitloop").side(1)[4]
-    label("do_zero")
+    jmp(not_x, "zero").side(1)[1]
+    jmp("next").side(1)[4]
+    label("zero")
     nop().side(0)[4]
-    wrap()
-
 
 class NeoPixel:
-    """neopixel.NeoPixel과 같은 쓰임새의 LED 줄."""
-
-    def __init__(self, pin, n, sm=None, **kw):
-        if not isinstance(pin, Pin):
-            pin = Pin(pin)
+    def __init__(self, pin, n):
         self.n = n
-        self.buf = array.array("I", [0] * n)
-        self.sm = None
-        err = None
-        # 8번(피코 2 W에만 있는 세 번째 PIO)을 먼저 쓴다. 와이파이 칩과 겹치지 않는다.
-        for sid in ((sm,) if sm is not None else (8, 0)):
-            try:
-                self.sm = rp2.StateMachine(sid, _ws2813, freq=8_000_000, sideset_base=pin)
-                self.sm.active(1)
-                break
-            except Exception as e:
-                err = e
-        if self.sm is None:
-            raise err
+        self.colors = array.array("I", [0] * n)
+        self.sm = rp2.StateMachine(8, _signal, freq=8_000_000, sideset_base=pin)
+        self.sm.active(1)
 
-    def __len__(self):
-        return self.n
+    def __setitem__(self, i, color):        # np[0] = (30, 0, 0)
+        r, g, b = color
+        self.colors[i] = g << 16 | r << 8 | b
 
-    def __setitem__(self, i, color):
-        r, g, b = color[0], color[1], color[2]
-        self.buf[i] = (g << 16) | (r << 8) | b      # LED는 초록, 빨강, 파랑 순서로 받는다
-
-    def __getitem__(self, i):
-        v = self.buf[i]
-        return ((v >> 8) & 255, (v >> 16) & 255, v & 255)
-
-    def fill(self, color):
+    def fill(self, color):                  # np.fill((0, 0, 30))
         for i in range(self.n):
             self[i] = color
 
-    def write(self):
-        self.sm.put(self.buf, 8)
-        time.sleep_us(500)      # 쉬는 시간이 있어야 LED가 '여기까지'로 알아듣고 색을 바꾼다
+    def write(self):                        # np.write()
+        self.sm.put(self.colors, 8)
+        time.sleep_us(500)
 ```
 
 </details>
 
-이제 다른 코드에서는 `from ws2813 import NeoPixel`과 `led = NeoPixel(Pin(16), 1)` 두 줄로 LED를 쓸 수 있습니다.
+**방법 2. 내려받아 업로드하기**
 
-### 3단계. 내 책상 무드등 켜기
+1. 아래 **ws2813.py 내려받기**를 누릅니다.
+2. Thonny에서 [보기] → [파일]을 켭니다. 왼쪽 위 칸(내 컴퓨터)에서 내려받은 `ws2813.py`를 찾아 **마우스 오른쪽 클릭 → [/에 업로드]** 를 누릅니다.
+
+<a href="/pico-curriculum-36/ws2813.py" download="ws2813.py" style="display:inline-block;padding:0.5rem 1.1rem;border-radius:0.5rem;background:var(--sl-color-text-accent);color:var(--sl-color-text-invert);font-weight:700;text-decoration:none;">⬇ ws2813.py 내려받기</a>
+
+왼쪽 아래 Raspberry Pi Pico 칸에 `ws2813.py`가 보이면 끝입니다.
+
+> **왜 이 파일을 쓰나요?**
+> LED는 아주 짧은 신호를 정확한 박자로 받아야 색을 제대로 냅니다. Pico 2 WH의 기본 neopixel은 이 박자가 조금씩 어긋나 색이 엉키거나 너무 밝게 켜질 수 있습니다. 이 파일은 Pico 2 WH 속 PIO라는 장치로 박자를 정확히 맞춰 줍니다.
+
+### 2단계. LED 하나 켜기
+
+새 파일을 열고 아래 코드를 실행해 봅시다.
+
+```python
+# 출처: docs/code-snippets/01-led-one.py
+# LED 하나 켜기
+from machine import Pin
+from ws2813 import NeoPixel
+
+led = NeoPixel(Pin(16), 1)   # Grove D16 (= GP16)에 LED 1개
+
+led[0] = (30, 0, 0)          # 빨강으로
+led.write()                  # 켜기
+```
+
+- `led[0]`은 첫 번째 LED입니다. 0번부터 셉니다.
+- `(30, 0, 0)`은 빨강, 초록, 파랑의 밝기입니다. 0부터 255까지 쓸 수 있습니다.
+- 색을 정한 뒤 `led.write()`를 해야 켜집니다.
+
+`(30, 0, 0)`을 `(0, 30, 0)`이나 `(30, 30, 0)`으로 바꿔 봅시다. 무슨 색이 켜지나요?
+
+### 3단계. 색 차례로 바꾸기
+
+LED가 빨강, 초록, 파랑 순서로 1초씩 켜졌다가 꺼집니다.
+
+```python
+# 출처: docs/code-snippets/01-led-colors.py
+# LED 색 차례로 바꾸기
+from machine import Pin
+from ws2813 import NeoPixel
+import time
+
+led = NeoPixel(Pin(16), 1)   # Grove D16 (= GP16)에 LED 1개
+
+led[0] = (30, 0, 0)          # 빨강
+led.write()
+time.sleep(1)                # 1초 기다리기
+
+led[0] = (0, 30, 0)          # 초록
+led.write()
+time.sleep(1)
+
+led[0] = (0, 0, 30)          # 파랑
+led.write()
+time.sleep(1)
+
+led[0] = (0, 0, 0)           # 끄기
+led.write()
+```
+
+### 4단계. 내 책상 무드등 켜기
 
 이제 아래 코드를 그대로 실행해 봅시다. 잘 작동하는지 확인하는 게 첫 번째 미션입니다.
 
@@ -261,7 +210,7 @@ led.write()
 
 **문제: Thonny에 빨간 글씨로 `ImportError: no module named 'ws2813'`이 뜹니다.**
 원인일 가능성: Pico 2 WH에 `ws2813.py`를 저장하지 않았거나, 파일 이름이 다를 수 있습니다.
-확인할 것: 2단계로 돌아가 파일 이름이 소문자 `ws2813.py`인지, 저장 위치가 **Raspberry Pi Pico**인지 확인해 봅시다.
+확인할 것: 1단계로 돌아가 파일 이름이 소문자 `ws2813.py`인지, 저장 위치가 **Raspberry Pi Pico**인지 확인해 봅시다.
 
 **문제: 요청한 색과 다른 색이 나오거나 너무 밝습니다.**
 원인일 가능성: 부품 파일 `ws2813.py`가 아니라 `neopixel` 모듈로 LED를 켜고 있을 수 있습니다.
